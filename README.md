@@ -1,27 +1,14 @@
-# Crypt Delver 3D
+# IRON & ASH
 
-A torchlit 3D isometric action dungeon crawler built with **Three.js**, **Vite**, and procedural **Web Audio**.
-
-## Controls
-- **WASD / Arrow Keys** — Move
-- **Mouse Aim + Left Click** (or **J**) — Sword Cleave
-- **Right Click** (or **K / E**) — Arcane Bolt
-- **Space / Shift** — Dodge Dash (with brief invulnerability)
-- **P / Esc** — Pause
+A dark-fantasy Souls-lite 3D dungeon crawler built with **Three.js**, **Vite**, and procedural **Web Audio**.
 
 ## Features
-- Procedural stone dungeon arena with flickering braziers, shadows, pillars, and destructible crates
-- Three enemy archetypes (**Bone Stalker**, **Ember Acolyte**, **Obsidian Golem**) plus **Obsidian Warden** boss fights every 3rd floor
-- Gold & health potion drops, floating damage numbers, hitstop, camera shake, and descending rune portals
-- Procedural Web Audio combat SFX + `localStorage` best score tracking
+- **5 Handcrafted Floors:** *Sunken Gatehouse*, *Flooded Ossuary*, *The Bell Vault* (**Bellkeeper Warden** boss), *Cinder Foundry*, and *Throne of Ash* (**Lord Vane, Ash Sovereign** final boss)
+- **Stamina-Driven Combat:** 3-hit sword combo (`LMB`/`J`), **Shield Parry & Deflect** (`RMB`/`F`) for 2.2× riposte crits, **Shove** (`E`) into spikes or explosive oil kegs, Dodge Roll (`Space`), and **Crimson Flask** (`Q`)
+- **Relic Upgrades:** Pick 1 of 3 relics between floors (*Crimson Sigil*, *Whetstone of Ash*, *Oxblood Ring*, *Gilded Vessel*, *Iron Aegis*, *Cinder Edge*)
 
 ## Run Locally
 ```bash
 npm install
 npm run dev
-```
-
-## Build
-```bash
-npm run build
 ```

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <title>Crypt Delver 3D</title>
+    <title>IRON &amp; ASH</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -11,67 +11,69 @@
     <div id="floating-layer" class="floating-layer"></div>
 
     <div id="hud" class="hud hidden">
-      <div class="hud-left">
-        <div class="floor-badge">FLOOR <span id="floor-num">1</span></div>
-        <div class="bar-group">
-          <div class="bar-label"><span>HP</span><span id="hp-text">100 / 100</span></div>
-          <div class="bar-track hp"><div id="hp-fill" class="bar-fill hp"></div></div>
+      <div class="hud-topleft">
+        <div id="hud-floor" class="floor-tag">I · SUNKEN GATEHOUSE</div>
+        <div class="meter">
+          <div class="meter-track hp"><div id="hp-fill" class="meter-fill hp"></div></div>
         </div>
-        <div class="bar-group slim">
-          <div class="bar-label"><span>ARCANE</span><span id="mana-text">READY</span></div>
-          <div class="bar-track mana"><div id="mana-fill" class="bar-fill mana"></div></div>
+        <div class="meter slim">
+          <div class="meter-track stam"><div id="stam-fill" class="meter-fill stam"></div></div>
         </div>
-        <div class="stat-row">
-          <div class="chip gold">◆ <span id="gold">0</span></div>
-          <div class="chip">SCORE <span id="score">0</span></div>
+        <div class="hud-items">
+          <div class="flask-box"><span class="k">FLASK [Q]</span><strong id="flask-count">3</strong></div>
+          <div class="flask-box"><span class="k">SOULS</span><strong id="souls-count">0</strong></div>
+          <div class="flask-box"><span class="k">FOES</span><strong id="foes-left">0</strong></div>
         </div>
       </div>
 
-      <div id="boss-bar" class="boss-bar hidden">
-        <div id="boss-name" class="boss-name">OBSIDIAN WARDEN</div>
-        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+      <div id="boss-ui" class="boss-ui hidden">
+        <div id="boss-title" class="boss-title">LORD VANE, ASH SOVEREIGN</div>
+        <div class="boss-rail"><div id="boss-fill" class="boss-fill"></div></div>
       </div>
 
-      <div class="hud-right">
-        <div class="enemies-chip">
-          <span class="skull">☠</span>
-          <span id="enemies-left">0</span>
-        </div>
-        <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
-        <button id="pause-btn" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause">⏸</button>
+      <div class="hud-topright">
+        <button id="mute-btn" class="iron-btn">SFX ON</button>
+        <button id="reset-btn" class="iron-btn">RETRY [R]</button>
+        <button id="menu-btn" class="iron-btn">FLOORS</button>
       </div>
 
       <div id="banner" class="banner"></div>
 
-      <div class="bottom-hint">
+      <div class="keybar">
         <span><kbd>WASD</kbd> Move</span>
-        <span><kbd>LMB</kbd>/<kbd>J</kbd> Slash</span>
-        <span><kbd>RMB</kbd>/<kbd>K</kbd> Bolt</span>
-        <span><kbd>SPACE</kbd> Dash</span>
+        <span><kbd>LMB</kbd> 3-Hit Combo</span>
+        <span><kbd>RMB</kbd>/<kbd>F</kbd> Parry</span>
+        <span><kbd>E</kbd> Shove</span>
+        <span><kbd>SPACE</kbd> Roll</span>
+        <span><kbd>Q</kbd> Flask</span>
       </div>
     </div>
 
-    <div id="overlay" class="overlay">
-      <div class="panel">
-        <div class="eyebrow">3D ISOMETRIC DUNGEON CRAWLER</div>
-        <h1 class="title">CRYPT <span>DELVER</span></h1>
-        <p id="overlay-sub" class="subtitle">
-          Descend through torchlit stone crypts, shatter cursed crates, slay undead guardians, and breach the boss sanctum every third floor.
+    <div id="relic-overlay" class="relic-overlay hidden">
+      <div class="relic-box">
+        <div class="eyebrow">SANCTUM CLEARED</div>
+        <h2>CHOOSE A RELIC</h2>
+        <div id="relic-cards" class="relic-cards"></div>
+      </div>
+    </div>
+
+    <div id="menu-overlay" class="overlay">
+      <div class="menu-shell">
+        <div class="eyebrow">DARK-FANTASY DUNGEON CRAWL</div>
+        <h1>IRON <span>&amp;</span> ASH</h1>
+        <p id="menu-desc" class="desc">
+          A brutalist crypt of traps, oil kegs, and telegraphed steel. Manage stamina, parry incoming strikes for riposte crits, shove foes into spikes, and claim relics across five handcrafted floors.
         </p>
 
-        <div id="final-stats" class="final-stats hidden">
-          <div><span class="label">FLOOR</span><strong id="final-floor">1</strong></div>
-          <div><span class="label">GOLD</span><strong id="final-gold">0</strong></div>
-          <div><span class="label">BEST</span><strong id="final-best">0</strong></div>
-        </div>
+        <div id="floor-list" class="floor-list"></div>
 
-        <button id="start-btn" class="primary-btn">ENTER THE CRYPT</button>
-
-        <div class="controls-grid">
-          <div><kbd>WASD</kbd> / Arrows Move</div>
-          <div><kbd>LMB</kbd> or <kbd>J</kbd> Sword Slash</div>
-          <div><kbd>RMB</kbd> or <kbd>K</kbd> Arcane Bolt</div>
-          <div><kbd>SPACE</kbd> / <kbd>SHIFT</kbd> Dash</div>
+        <div class="key-strip">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>LMB</kbd>/<kbd>J</kbd> Slash</span>
+          <span><kbd>RMB</kbd>/<kbd>F</kbd> Parry</span>
+          <span><kbd>E</kbd> Shove</span>
+          <span><kbd>SPACE</kbd> Roll</span>
+          <span><kbd>Q</kbd> Flask</span>
         </div>
       </div>
     </div>
