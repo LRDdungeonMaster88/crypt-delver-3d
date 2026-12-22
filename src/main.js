@@ -219,18 +219,18 @@ let floorIdx = 0;
 let arenaHalf = 13.5;
 
 const stats = {
-  maxHp: 110, hp: 110,
-  maxStam: 100, stam: 100, stamRegen: 34,
-  maxFlask: 3, flasks: 3,
-  dmgMult: 1, lifesteal: 0, armor: 0, parryWindow: 0.28, shoveDmg: 10,
+  maxHp: 100, hp: 100,
+  maxStam: 100, stam: 100, stamRegen: 26,
+  maxFlask: 2, flasks: 2,
+  dmgMult: 1, lifesteal: 0, armor: 0, parryWindow: 0.22, shoveDmg: 10,
   souls: 0,
 };
 function resetStats() {
-  stats.maxHp = 110; stats.hp = 110;
-  stats.maxStam = 100; stats.stam = 100; stats.stamRegen = 34;
-  stats.maxFlask = 3; stats.flasks = 3;
+  stats.maxHp = 100; stats.hp = 100;
+  stats.maxStam = 100; stats.stam = 100; stats.stamRegen = 26;
+  stats.maxFlask = 2; stats.flasks = 2;
   stats.dmgMult = 1; stats.lifesteal = 0; stats.armor = 0;
-  stats.parryWindow = 0.28; stats.shoveDmg = 10;
+  stats.parryWindow = 0.22; stats.shoveDmg = 10;
   stats.souls = 0;
 }
 
@@ -241,6 +241,8 @@ let slashCd = 0;
 let slashAnim = 0;
 let parryTimer = 0;
 let parryCd = 0;
+let shoveCd = 0;
+let stamDelay = 0;
 let rollTimer = 0;
 let rollCd = 0;
 let invuln = 0;
@@ -459,16 +461,16 @@ function buildFloor(idx) {
     mesh.position.set(ex, 0, ez);
     scene.add(mesh);
     const cfg =
-      type === 'stalker' ? { hp: 55, spd: 4.5, r: 0.65, dmg: 18, range: 1.9, windup: 0.5, cd: 1.25 } :
-      type === 'acolyte' ? { hp: 46, spd: 3.1, r: 0.62, dmg: 16, range: 10.5, windup: 0.6, cd: 2.3 } :
-      type === 'brute' ? { hp: 135, spd: 3.0, r: 0.95, dmg: 28, range: 2.3, windup: 0.72, cd: 1.75 } :
-      type === 'warden' ? { hp: 310, spd: 3.3, r: 1.25, dmg: 32, range: 2.9, windup: 0.8, cd: 1.65 } :
-      { hp: 440, spd: 3.7, r: 1.35, dmg: 38, range: 3.1, windup: 0.72, cd: 1.45 };
+      type === 'stalker' ? { hp: 78, spd: 5.3, r: 0.65, dmg: 24, range: 2.0, windup: 0.38, cd: 0.95 } :
+      type === 'acolyte' ? { hp: 64, spd: 3.4, r: 0.62, dmg: 22, range: 11.5, windup: 0.48, cd: 1.75 } :
+      type === 'brute' ? { hp: 210, spd: 3.55, r: 0.95, dmg: 36, range: 2.45, windup: 0.62, cd: 1.35 } :
+      type === 'warden' ? { hp: 480, spd: 3.9, r: 1.25, dmg: 40, range: 3.05, windup: 0.66, cd: 1.3 } :
+      { hp: 680, spd: 4.3, r: 1.35, dmg: 46, range: 3.25, windup: 0.6, cd: 1.15 };
     enemies.push({
       mesh, type, hp: cfg.hp, maxHp: cfg.hp, spd: cfg.spd, r: cfg.r, dmg: cfg.dmg,
       range: cfg.range, windupDur: cfg.windup, cd: cfg.cd,
-      windup: 0, attackCd: 0.7 + Math.random() * 0.6, stagger: 0, knock: new THREE.Vector3(),
-      spikeCd: 0,
+      windup: 0, attackCd: 0.45 + Math.random() * 0.45, stagger: 0, knock: new THREE.Vector3(),
+      spikeCd: 0, phase: 1,
     });
   }
 
@@ -547,13 +549,13 @@ function explodeKeg(keg) {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     const d = Math.hypot(e.mesh.position.x - keg.x, e.mesh.position.z - keg.z);
-    if (d < 4.8) {
+    if (d < 4.4) {
       const dir = new THREE.Vector3(e.mesh.position.x - keg.x, 0, e.mesh.position.z - keg.z).normalize();
-      damageEnemy(i, 78, dir.multiplyScalar(14), true);
+      damageEnemy(i, 65, dir.multiplyScalar(14), true);
     }
   }
-  if (Math.hypot(player.position.x - keg.x, player.position.z - keg.z) < 3.4) {
-    damagePlayer(24);
+  if (Math.hypot(player.position.x - keg.x, player.position.z - keg.z) < 3.8) {
+    damagePlayer(32);
   }
 }
 
@@ -575,6 +577,26 @@ function damageEnemy(idx, dmg, knock, crit = false) {
     scene.remove(e.mesh);
     enemies.splice(idx, 1);
     if (enemies.length === 0) onFloorCleared();
+  } else if (e.type === 'sovereign' && e.phase === 1 && e.hp <= e.maxHp * 0.5) {
+    // PHASE II: Lord Vane enraged!
+    e.phase = 2;
+    e.spd *= 1.24;
+    e.cd *= 0.78;
+    e.windupDur *= 0.82;
+    sound.bell();
+    shake = 0.85;
+    showBanner('PHASE II · ASH UNLEASHED', '#e64545', 2.2);
+    // Summon 2 fast Stalkers on the flanks!
+    for (const sx of [-9, 9]) {
+      const m = createEnemyMesh('stalker');
+      m.position.set(sx, 0, -9);
+      scene.add(m);
+      enemies.push({
+        mesh: m, type: 'stalker', hp: 78, maxHp: 78, spd: 5.5, r: 0.65, dmg: 24,
+        range: 2.0, windupDur: 0.36, cd: 0.9, windup: 0, attackCd: 0.5, stagger: 0,
+        knock: new THREE.Vector3(), spikeCd: 0, phase: 1,
+      });
+    }
   }
   updateHUD();
 }
@@ -607,7 +629,7 @@ function damagePlayer(amount) {
   if (invuln > 0 || mode !== 'playing') return;
   const dmg = Math.max(4, Math.round(amount * (1 - stats.armor)));
   stats.hp -= dmg;
-  invuln = 0.65;
+  invuln = 0.42;
   shake = 0.55;
   sound.hurt();
   addFloat(new THREE.Vector3(player.position.x, 2.3, player.position.z), `-${dmg}`, '#e64545');
@@ -625,16 +647,18 @@ function damagePlayer(amount) {
 
 // ---- Actions ----
 function doSlash() {
-  if (mode !== 'playing' || slashCd > 0 || stats.stam < 14) return;
-  stats.stam -= 14;
+  const cost = comboStep === 1 ? 24 : 18;
+  if (mode !== 'playing' || slashCd > 0 || stats.stam < cost) return;
+  stats.stam -= cost;
+  stamDelay = 0.65;
   comboStep = comboWindow > 0 ? (comboStep + 1) % 3 : 0;
   comboWindow = 0.72;
-  slashCd = comboStep === 2 ? 0.44 : 0.27;
+  slashCd = comboStep === 2 ? 0.48 : 0.3;
   slashAnim = 0.2;
   sound.slash(comboStep);
 
   const fwd = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
-  const baseDmg = comboStep === 2 ? 42 : 24;
+  const baseDmg = comboStep === 2 ? 40 : 22;
   let hitAny = false;
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
@@ -658,16 +682,19 @@ function doSlash() {
 }
 
 function doParry() {
-  if (mode !== 'playing' || parryCd > 0 || stats.stam < 12) return;
-  stats.stam -= 12;
+  if (mode !== 'playing' || parryCd > 0 || stats.stam < 16) return;
+  stats.stam -= 16;
+  stamDelay = 0.55;
   parryTimer = stats.parryWindow;
-  parryCd = 0.55;
+  parryCd = 0.62;
   sound.parry();
 }
 
 function doShove() {
-  if (mode !== 'playing' || stats.stam < 22) return;
-  stats.stam -= 22;
+  if (mode !== 'playing' || shoveCd > 0 || stats.stam < 28) return;
+  stats.stam -= 28;
+  stamDelay = 0.7;
+  shoveCd = 1.4;
   sound.shove();
   const fwd = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
   spawnBurst(new THREE.Vector3(player.position.x + fwd.x * 1.4, 1.0, player.position.z + fwd.z * 1.4), 0xc9a15a, 8, 6);
@@ -675,7 +702,10 @@ function doShove() {
     const e = enemies[i];
     const toE = new THREE.Vector3(e.mesh.position.x - player.position.x, 0, e.mesh.position.z - player.position.z);
     if (toE.length() < 3.4 + e.r && toE.clone().normalize().dot(fwd) > 0.1) {
-      e.stagger = Math.max(e.stagger, 1.2);
+      // Bosses cannot be shove-stunlocked — parry them for ripostes!
+      if (e.type !== 'warden' && e.type !== 'sovereign') {
+        e.stagger = Math.max(e.stagger, e.type === 'brute' ? 0.55 : 0.95);
+      }
       damageEnemy(i, stats.shoveDmg, toE.normalize().multiplyScalar(18), false);
     }
   }
@@ -685,11 +715,12 @@ function doShove() {
 }
 
 function doRoll() {
-  if (mode !== 'playing' || rollCd > 0 || stats.stam < 20) return;
-  stats.stam -= 20;
+  if (mode !== 'playing' || rollCd > 0 || stats.stam < 26) return;
+  stats.stam -= 26;
+  stamDelay = 0.62;
   rollTimer = 0.2;
-  rollCd = 0.5;
-  invuln = Math.max(invuln, 0.3);
+  rollCd = 0.55;
+  invuln = Math.max(invuln, 0.26);
   sound.roll();
   const mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   const mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
@@ -700,7 +731,7 @@ function doRoll() {
 function useFlask() {
   if (mode !== 'playing' || stats.flasks <= 0 || stats.hp >= stats.maxHp) return;
   stats.flasks -= 1;
-  const heal = Math.round(stats.maxHp * 0.52);
+  const heal = 45;
   stats.hp = Math.min(stats.maxHp, stats.hp + heal);
   sound.flask();
   addFloat(new THREE.Vector3(player.position.x, 2.3, player.position.z), `+${heal}`, '#88ab66');
@@ -816,9 +847,11 @@ function step(dt) {
   comboWindow = Math.max(0, comboWindow - dt);
   parryTimer = Math.max(0, parryTimer - dt);
   parryCd = Math.max(0, parryCd - dt);
+  shoveCd = Math.max(0, shoveCd - dt);
   rollCd = Math.max(0, rollCd - dt);
   invuln = Math.max(0, invuln - dt);
-  stats.stam = Math.min(stats.maxStam, stats.stam + stats.stamRegen * dt);
+  if (stamDelay > 0) stamDelay = Math.max(0, stamDelay - dt);
+  else stats.stam = Math.min(stats.maxStam, stats.stam + stats.stamRegen * dt);
 
   if (rollTimer > 0) {
     rollTimer -= dt;
@@ -931,10 +964,14 @@ function step(dt) {
       if (e.windup <= 0) {
         tele.material.opacity = 0;
         if (e.type === 'acolyte') {
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff7b29 }));
-          orb.position.set(e.mesh.position.x, 1.1, e.mesh.position.z);
-          scene.add(orb);
-          projectiles.push({ mesh: orb, dir: dir.clone(), speed: 9.8, fromPlayer: false, dmg: e.dmg, life: 3.0 });
+          // Spread 2-bolt volley — demands dodging or parrying!
+          for (const ang of [-0.14, 0.14]) {
+            const vd = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+            const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff7b29 }));
+            orb.position.set(e.mesh.position.x, 1.1, e.mesh.position.z);
+            scene.add(orb);
+            projectiles.push({ mesh: orb, dir: vd, speed: 11.4, fromPlayer: false, dmg: e.dmg, life: 3.0 });
+          }
         } else if (dist <= e.range + 0.55) {
           if (parryTimer > 0) {
             e.stagger = 2.0;
